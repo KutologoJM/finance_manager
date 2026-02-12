@@ -61,6 +61,7 @@ THIRD_PARTY_APPS = [
 LOCAL_APPS = [
     # "example.apps.AccountsConfig",
     "accounts.apps.AccountsConfig",
+    'finances.apps.FinancesConfig'
 ]
 
 INSTALLED_APPS: list = [

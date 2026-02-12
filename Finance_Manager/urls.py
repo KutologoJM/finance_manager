@@ -23,26 +23,27 @@ urlpatterns = [
     path('admin/', admin.site.urls),
     path(f"health/{settings.HEALTH_CHECK_TOKEN}/",
          HealthCheckView.as_view(
-        checks=[  # optional, default is all but 3rd party checks
-            "health_check.Cache",
-            "health_check.Database",
-            "health_check.Disk",
-            "health_check.Mail",
-            (
-                "health_check.Memory",
-                {  # tuple with options
-                    "min_gibibytes_available": 0.1,  # 0.1 GiB (~100 MiB)
-                    "max_memory_usage_percent": 80.0,
-                },
-            ),
-            "health_check.Storage",
-            # 3rd party checks
-            # "health_check.contrib.celery.Ping",
-            # "health_check.contrib.redis.Redis",
-        ],
-        use_threading=True,  # optional, default is True
-        warnings_as_errors=True,  # optional, default is True
-    ), name='health_check'),
+             checks=[  # optional, default is all but 3rd party checks
+                 "health_check.Cache",
+                 "health_check.Database",
+                 "health_check.Disk",
+                 "health_check.Mail",
+                 (
+                     "health_check.Memory",
+                     {  # tuple with options
+                         "min_gibibytes_available": 0.1,  # 0.1 GiB (~100 MiB)
+                         "max_memory_usage_percent": 80.0,
+                     },
+                 ),
+                 "health_check.Storage",
+                 # 3rd party checks
+                 # "health_check.contrib.celery.Ping",
+                 # "health_check.contrib.redis.Redis",
+             ],
+             use_threading=True,  # optional, default is True
+             warnings_as_errors=True,  # optional, default is True
+         ), name='health_check'),
+    path('finances/', include('finances.urls')),
     # path('accounts/', include('accounts.urls'))
 ]
 
@@ -55,4 +56,3 @@ if settings.DEBUG:
                       ),  # This registers the 'djdt' namespace
                       path("__reload__/", include("django_browser_reload.urls")),
                   ] + urlpatterns
-
