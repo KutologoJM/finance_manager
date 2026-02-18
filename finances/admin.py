@@ -1,6 +1,6 @@
 from django.contrib import admin
 
-from .models import Transaction, Currency, Merchant, Category, Account, AccountGroup
+from .models import Transaction, Currency, Merchant, Category, RecurringTransaction, Account, AccountGroup, RecurringTransactionReminder
 
 
 @admin.register(Transaction)
@@ -11,22 +11,20 @@ class TransactionAdmin(admin.ModelAdmin):
         'name',
         'description',
         'amount',
-        'currency',
-        'date_of_transaction',
+        'date_created',
         'last_updated',
         'category',
-        'frequency',
-        'type',
+        'recurrence',
         'merchant',
         'notes',
         'account',
     )
     list_filter = (
         'user',
-        'currency',
-        'date_of_transaction',
+        'date_created',
         'last_updated',
         'category',
+        'recurrence',
         'merchant',
         'account',
     )
@@ -51,6 +49,13 @@ class CategoryAdmin(admin.ModelAdmin):
     search_fields = ('name',)
 
 
+@admin.register(RecurringTransaction)
+class RecurringTransactionAdmin(admin.ModelAdmin):
+    list_display = ('id', 'name', 'description', 'frequency', 'due_date')
+    list_filter = ('due_date',)
+    search_fields = ('name',)
+
+
 @admin.register(Account)
 class AccountAdmin(admin.ModelAdmin):
     list_display = (
@@ -71,3 +76,20 @@ class AccountAdmin(admin.ModelAdmin):
 class AccountGroupAdmin(admin.ModelAdmin):
     list_display = ('id', 'name', 'description')
     search_fields = ('name',)
+
+
+@admin.register(RecurringTransactionReminder)
+class RecurringTransactionReminderAdmin(admin.ModelAdmin):
+    list_display = (
+        'id',
+        'recurring_transaction',
+        'date_of_reminder',
+        'transaction',
+        'transaction_completed',
+    )
+    list_filter = (
+        'recurring_transaction',
+        'date_of_reminder',
+        'transaction',
+        'transaction_completed',
+    )
