@@ -38,8 +38,9 @@ DEBUG = os.getenv('DEBUG_PROD') == 'True'
 ALLOWED_HOSTS = os.getenv("ALLOWED_HOSTS").split(",")
 
 # Site Admins
+SITE_OWNER = os.getenv("SITE_OWNER")
 ADMINS = [
-    ("Site Owner", "Finance_Manager-admin@Finance_Manager.online")
+    ("Site Owner", SITE_OWNER),
 ]
 
 # Application Definition

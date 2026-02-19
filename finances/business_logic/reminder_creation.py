@@ -1,6 +1,6 @@
 from datetime import date
 
-from finances.business_logic import init_django_environment, calculate_date_with_timedelta
+from finances.business_logic import init_django_environment, calculate_date_with_timedelta, notify_admins_on_event
 
 init_django_environment()
 
@@ -19,7 +19,7 @@ def reminder_logic(rec_transaction: RecurringTransaction):
     except RecurringTransactionReminder.DoesNotExist:
         reminder = None
 
-    if reminder:  # end result is to delete the reminder and set a new one
+    if reminder is not None:  # end result is to delete the reminder and set a new one
 
         transaction_completed: bool = reminder.transaction_completed
 
@@ -36,6 +36,11 @@ def reminder_logic(rec_transaction: RecurringTransaction):
         else:
             # logic to send a new reminder if checks fail
             # logic to determine if the transaction present is valid and thus the reminder can be deleted
+            event_details = {
+                "type": "Warning",
+                "info": "Transaction present but not marked as completed, inspection needed."
+            }
+            notify_admins_on_event(event_details)
 
             return "Reminder state needs to be updated"  # return early and prevent creation
 
@@ -50,18 +55,15 @@ def reminder_logic(rec_transaction: RecurringTransaction):
         reminder_date = due_date
     elif due_date > today:  # new reminder will be set to current due date
         reminder_date = due_date
-    else:  # to be determined
-        pass
+
 
     RecurringTransactionReminder.objects.create(
         recurring_transaction=rec_transaction,
         date_of_reminder=reminder_date,
     )
-    print("Created")
     return "Created"
 
 
 test_recurring_transaction = RecurringTransaction.objects.get(pk=2)
 print(reminder_logic(test_recurring_transaction))
 
-# have logic run after reminder creation to check and send necessary reminders

@@ -1,5 +1,6 @@
 from datetime import timedelta, date
 from dateutil.relativedelta import relativedelta
+from django.core.mail import mail_admins
 
 
 def init_django_environment():
@@ -53,3 +54,9 @@ def calculate_date_with_timedelta(frequency, old_date):
             new_date = old_date + relativedelta(years=1)
 
     return new_date
+
+
+def notify_admins_on_event(event_details: dict):
+    subject = f"Event Alert: {event_details['type']}"
+    message = f"Details:\n{event_details['info']}"
+    mail_admins(subject, message, fail_silently=False)
