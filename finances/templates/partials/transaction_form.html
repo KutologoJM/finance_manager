@@ -1,0 +1,29 @@
+<form
+        id="transaction-form"
+        hx-post="{% url 'finances:create_transaction' %}"
+        hx-target="#transaction-form"
+        hx-trigger="submit"
+        name="transaction-form"
+        class="card m-4 p-4 w-96"
+>
+    {% csrf_token %}
+    <div class="card-title">
+        Transaction Form
+    </div>
+    <div class="card-body">
+        {% for form_field in form %}
+            <fieldset class="fieldset">
+                <legend class="fieldset-legend">
+                    {{ form_field.label_tag }}
+                </legend>
+                <div>
+                    {{ form_field }}
+                </div>
+            </fieldset>
+
+        {% endfor %}
+        <div class="card-actions justify-center">
+            <button type="submit" class="btn btn-wide btn-primary justify-center">Save</button>
+        </div>
+    </div>
+</form>
