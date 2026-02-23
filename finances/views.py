@@ -1,13 +1,11 @@
-# from typing import TYPE_CHECKING
-
+from typing import TYPE_CHECKING
 from django.http import HttpResponseNotAllowed
 from django.shortcuts import render
 from django.views.generic import TemplateView
 from .forms import TransactionForm
 
-
-# if TYPE_CHECKING:
-# from .models import RecurringTransaction
+if TYPE_CHECKING:
+    from .models import RecurringTransaction
 # from .services.transactions import is_valid_transaction
 
 
@@ -57,12 +55,23 @@ def create_transaction(request):
         if form.is_valid():
             transaction = form.save(commit=False)
             transaction.user = request.user
+            if False: #transaction.recurrence
+                recurring_transaction: RecurringTransaction = transaction.recurrence
+                if transaction.is_paid: # todo validation on the form to ask the user if they are intentionally adding a payment for the month if one has already been made
+                    # check for reminders is if transaction.month == reminder.month then transaction for recc already exists
+                    recurring_transaction.reminder.transaction = transaction # todo logic to ensure that all recurring transactions have a reminder, will run daily before reminder queuing
+                    recurring_transaction.reminder.transaction_completed = True
+                elif transaction.is_paid: # todo one branch is for the first transaction of that billing cycle, another for repeat payments and another for unpaid
+                    pass
+                else:
+                    transaction.recurrence = None
+                    context['Errors'] = "Unpaid transaction cannot be added to recurrence" # todo allow unpaid transactions that can be updated, check for adding to recurrence can be recalled on that logic
             transaction.save()
-            context['status'] = "Created"
             return render(request, "partials/transaction_success.html", context=context)
-        context['status'] = "Creation Failed"
-        context['form'] = form
-        return render(request, "partials/transaction_form.html", context=context)
+        else:
+            context['status'] = "Creation Failed"
+            context['form'] = form
+            return render(request, "partials/transaction_error.html", context=context)
 
     elif request.method == "GET":
         form = TransactionForm()

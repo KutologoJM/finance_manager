@@ -4,7 +4,7 @@ from django.db import models
 from django.conf import settings
 from django_extensions.db.fields import CreationDateTimeField, ModificationDateTimeField
 
-from finances.business_logic import day_with_suffix
+from finances.utils.dates import day_with_suffix
 
 
 # Create your models here.
@@ -80,6 +80,8 @@ class Transaction(models.Model):
     # dates
     date_created = CreationDateTimeField()
     last_updated = ModificationDateTimeField()
+    paid_on = models.DateField(null=True, blank=True)
+    is_paid = models.BooleanField(default=False)
     # categorization
     category = models.ForeignKey("Category", on_delete=models.SET_NULL, null=True, blank=True)
     recurrence = models.ForeignKey("RecurringTransaction", on_delete=models.SET_NULL, null=True, blank=True)
@@ -87,7 +89,7 @@ class Transaction(models.Model):
     merchant = models.ForeignKey("Merchant", on_delete=models.SET_NULL, null=True, blank=True)
     notes = models.TextField(blank=True)
     # tags = models.ManyToManyField("Tag", related_name="transactions")
-    account = models.ForeignKey("Account", on_delete=models.SET_NULL, null=True, blank=True,
+    account = models.ForeignKey("Account", on_delete=models.CASCADE,
                                 related_name="transactions")
 
     def __str__(self):
@@ -148,7 +150,8 @@ class RecurringTransaction(models.Model):
 
     def __str__(self):
         formatted_day = day_with_suffix(self.due_date)
-        return f"{self.frequency} {self.name} due on the {formatted_day}"
+        formatted_month = self.due_date.strftime("%B")
+        return f"{self.frequency} {self.name} due on {formatted_month} {formatted_day}"
 
     class Meta:
         verbose_name_plural = "Recurring Transactions"
