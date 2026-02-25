@@ -1,18 +1,20 @@
 from typing import TYPE_CHECKING
-from django.http import HttpResponseNotAllowed
+from django.http import HttpResponseNotAllowed, HttpResponse
 from django.shortcuts import render
 from django.views.generic import TemplateView
-from .forms import TransactionForm
+from .forms import TransactionForm, TransferForm
+
+from finances.services.transactions import TransactionProcessor, TransactionStatuses
 
 if TYPE_CHECKING:
-    from .models import RecurringTransaction
-# from .services.transactions import is_valid_transaction
+    from finances.models import Transaction
 
 
 # Create your views here.
 
 class Dashboard(TemplateView):
     template_name = "pages/Dashboard.html"
+    extra_context = {'transaction_type': 'payment'}
 
 
 """def create_transaction_deprecated(request):
@@ -48,33 +50,44 @@ class Dashboard(TemplateView):
         return HttpResponseNotAllowed(["INVALID METHOD"])"""
 
 
-def create_transaction(request):
+def create_transaction_(request):
     context = {}
     if request.method == "POST":
-        form = TransactionForm(request.POST)
+        form = TransactionForm(request.POST, user=request.user)
         if form.is_valid():
-            transaction = form.save(commit=False)
+            print(form.cleaned_data)
+            if form.cleaned_data['receiver_account']:
+                receiver_account = form.cleaned_data['receiver_account']
+            else:
+                receiver_account = None
+            transaction: Transaction = form.save(commit=False)
             transaction.user = request.user
-            if False: #transaction.recurrence
-                recurring_transaction: RecurringTransaction = transaction.recurrence
-                if transaction.is_paid: # todo validation on the form to ask the user if they are intentionally adding a payment for the month if one has already been made
-                    # check for reminders is if transaction.month == reminder.month then transaction for recc already exists
-                    recurring_transaction.reminder.transaction = transaction # todo logic to ensure that all recurring transactions have a reminder, will run daily before reminder queuing
-                    recurring_transaction.reminder.transaction_completed = True
-                elif transaction.is_paid: # todo one branch is for the first transaction of that billing cycle, another for repeat payments and another for unpaid
-                    pass
-                else:
-                    transaction.recurrence = None
-                    context['Errors'] = "Unpaid transaction cannot be added to recurrence" # todo allow unpaid transactions that can be updated, check for adding to recurrence can be recalled on that logic
-            transaction.save()
-            return render(request, "partials/transaction_success.html", context=context)
+            processor = TransactionProcessor(transaction, receiver_account)
+            status = processor.main()
+            print(status)
+            if status == "Success":
+                print("Success")
+                return render(request, "partials/transaction_success.html", context=context)
+            else:
+                print("Failed")
+                context['status'] = "Creation Failed"
+                context['form'] = form
+                return render(request, "partials/transaction_error.html", context=context)
         else:
-            context['status'] = "Creation Failed"
-            context['form'] = form
-            return render(request, "partials/transaction_error.html", context=context)
+            print("Unknown error")
+            return HttpResponse("Unknown error")
+
 
     elif request.method == "GET":
-        form = TransactionForm()
+        transaction_type = request.GET.get("transaction_type")
+        if transaction_type == "payment":
+            form = TransactionForm(user=request.user)
+        elif transaction_type == "transfer":
+            form = TransferForm(user=request.user)
+        elif transaction_type is None or transaction_type == "":
+            return HttpResponse("Missing transaction type")
+        else:
+            return HttpResponse("Unsupported transaction type")
         context['form'] = form
         return render(request, "partials/transaction_form.html", context=context)
     else:
@@ -83,3 +96,53 @@ def create_transaction(request):
 
 def successful_transaction(request):
     return render(request, "partials/transaction_success.html")
+
+
+# noinspection PyDictCreation
+def create_transaction(request, transaction_type):
+    context = {}
+    context["transaction_type"] = transaction_type
+    # ----------------------------------------------------------------------#
+    if request.method == "GET":
+        if transaction_type == "payment":
+            form = TransactionForm(user=request.user)
+        elif transaction_type == "transfer":
+            form = TransferForm(user=request.user)
+        else:
+            return HttpResponse("Unsupported transaction type")
+        context['form'] = form
+        return render(request, "partials/transaction_form.html", context=context)
+
+
+    elif request.method == "POST":
+        if transaction_type == "payment":
+            form = TransactionForm(request.POST, user=request.user)
+        elif transaction_type == "transfer":
+            form = TransferForm(request.POST, user=request.user)
+        else:
+            return HttpResponse("Unsupported transaction type")
+        if form.is_valid():
+            if transaction_type == 'transfer':
+                receiver_account = form.cleaned_data['receiver_account']
+            else:
+                receiver_account = None
+
+            transaction: Transaction = form.save(commit=False)
+            transaction.user = request.user
+
+            processor = TransactionProcessor(transaction, receiver_account)
+            status = processor.main()
+
+            if status == TransactionStatuses.SUCCESS:
+                return render(request, "partials/transaction_success.html", context=context)
+
+            elif status == TransactionStatuses.UNSUPPORTED:
+                context['form'] = form
+                return render(request, "partials/transaction_error.html", context=context)
+            else:
+                return HttpResponse("Unrecognized status for transaction")
+        else:
+            context['form'] = form
+            return render(request, "partials/transaction_form.html", context=context)
+    else:
+        return HttpResponseNotAllowed("Unsupported method")

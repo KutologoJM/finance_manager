@@ -1,4 +1,5 @@
 {% extends "finances_base.html" %}
+{% load i18n %}
 {% load static %}
 {% block head_title %} Dashboard {% endblock %}
 {% block extra_head_element %} {% endblock %}
@@ -8,12 +9,42 @@
         <h1>
             Transaction test
         </h1>
-        <div class="bg-base-300 border-2 border-primary w-max flex justify-center mx-auto">
-            <div id="target"
-                 hx-get="{% url 'finances:create_transaction' %}"
-                 hx-trigger="load"
-                 hx-target="#target"
-            >
+        <section class="bg-base-200 gap-4 grid grid-cols-2 border-base-300">
+            <div id="payment" class="card card-border bg-base-100 w-96">
+                <div class="card-body">
+                    <h2 class="card-title">Payments</h2>
+                    <p>For when youd like to log a purchase or income.</p>
+                    <div class="card-actions justify-end">
+                        <button
+                                class="btn btn-primary"
+                                hx-get="{% url 'finances:create_transaction' transaction_type='payment' %}"
+                                hx-target="#target"
+                        >Make payment
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div id="transfer" class="card card-border bg-base-100 w-96">
+                <div class="card-body">
+                    <h2 class="card-title">Transfers</h2>
+                    <p>For monetary transfers between accounts owned by the same user.</p>
+                    <div class="card-actions justify-end">
+                        <button
+                                class="btn btn-primary"
+                                hx-get="{% url 'finances:create_transaction' transaction_type='transfer' %}"
+                                hx-target="#target"
+                        >Make transfer
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <div class="bg-base-200 border-2 border-primary w-max flex justify-center mx-auto">
+
+            <div id="target">
+                I am the target to be replaced
             </div>
         </div>
     </main>

@@ -43,20 +43,29 @@ class CurrencyAdmin(admin.ModelAdmin):
 
 @admin.register(Merchant)
 class MerchantAdmin(admin.ModelAdmin):
-    list_display = ('id', 'name', 'description')
+    list_display = ('id', 'user', 'name', 'description')
+    list_filter = ('user',)
     search_fields = ('name',)
 
 
 @admin.register(Category)
 class CategoryAdmin(admin.ModelAdmin):
-    list_display = ('id', 'name', 'description', 'type')
+    list_display = ('id', 'user', 'name', 'description', 'type')
+    list_filter = ('user',)
     search_fields = ('name',)
 
 
 @admin.register(RecurringTransaction)
 class RecurringTransactionAdmin(admin.ModelAdmin):
-    list_display = ('id', 'name', 'description', 'frequency', 'due_date')
-    list_filter = ('due_date',)
+    list_display = (
+        'id',
+        'user',
+        'name',
+        'description',
+        'frequency',
+        'due_date',
+    )
+    list_filter = ('user', 'due_date')
     search_fields = ('name',)
 
 

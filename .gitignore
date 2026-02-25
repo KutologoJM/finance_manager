@@ -142,6 +142,7 @@ GitHub.sublime-settings
 # Custom
 # -------------------
 do_not_commit
+do_not_commit.*
 do_not_commit.html
 
 # -------------------

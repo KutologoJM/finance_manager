@@ -1,6 +1,6 @@
 <form
         id="transaction-form"
-        hx-post="{% url 'finances:create_transaction' %}"
+        hx-post="{% url 'finances:create_transaction' transaction_type=transaction_type %}"
         hx-target="#transaction-form"
         hx-trigger="submit"
         name="transaction-form"
@@ -8,7 +8,7 @@
 >
     {% csrf_token %}
     <div class="card-title">
-        Transaction Form
+        {{ transaction_type.capitalize }} Form
     </div>
     <div class="card-body">
         {% for form_field in form %}

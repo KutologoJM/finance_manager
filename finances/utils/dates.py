@@ -1,9 +1,7 @@
 from dateutil.relativedelta import relativedelta
 from datetime import timedelta, date
-from typing import TYPE_CHECKING
 
-if TYPE_CHECKING:
-    from finances.models import  TransactionFrequency
+
 
 def day_with_suffix(date_obj):
     day = date_obj.day
@@ -34,7 +32,7 @@ time_deltas = {
 }
 
 
-def calculate_new_date_using_timedelta(frequency: TransactionFrequency, old_date: date):
+def calculate_new_date_using_timedelta(frequency: str, old_date: date):
     time_delta: timedelta | relativedelta = time_deltas[frequency]
     new_date = old_date + time_delta
     return new_date

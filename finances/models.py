@@ -83,7 +83,7 @@ class Transaction(models.Model):
     paid_on = models.DateField(null=True, blank=True)
     is_paid = models.BooleanField(default=False)
     # categorization
-    category = models.ForeignKey("Category", on_delete=models.SET_NULL, null=True, blank=True)
+    category = models.ForeignKey("Category", on_delete=models.SET_NULL, null=True, blank=False)
     recurrence = models.ForeignKey("RecurringTransaction", on_delete=models.SET_NULL, null=True, blank=True)
     # type = models.CharField(choices=TransactionType, max_length=50, default=TransactionType.EXPENSE)
     merchant = models.ForeignKey("Merchant", on_delete=models.SET_NULL, null=True, blank=True)
@@ -114,6 +114,7 @@ class Currency(models.Model):
 
 
 class Merchant(models.Model):
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
     name = models.CharField(max_length=100, unique=True)
     description = models.TextField(blank=True)
 
@@ -126,6 +127,7 @@ class Merchant(models.Model):
 
 
 class Category(models.Model):
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
     name = models.CharField(max_length=100)
     description = models.TextField(blank=True)
     type = models.CharField(choices=CategoryType, max_length=50)
@@ -139,6 +141,7 @@ class Category(models.Model):
 
 
 class RecurringTransaction(models.Model):
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
     name = models.CharField(max_length=100)
     description = models.TextField(blank=True)
     # frequency of occurrence
@@ -192,12 +195,12 @@ class AccountGroup(models.Model):
 
 
 class RecurringTransactionReminder(models.Model):
-    recurring_transaction = models.OneToOneField("RecurringTransaction", on_delete=models.CASCADE, related_name="reminder")
+    recurring_transaction = models.OneToOneField("RecurringTransaction", on_delete=models.CASCADE,
+                                                 related_name="reminder")
     date_of_reminder = models.DateField()
     transaction = models.OneToOneField(Transaction, on_delete=models.CASCADE, related_name="reminder",
-                                            null=True, blank=True)
+                                       null=True, blank=True)
     transaction_completed = models.BooleanField(default=False)
-
 
     @property
     def display_name(self):
@@ -211,5 +214,3 @@ class RecurringTransactionReminder(models.Model):
     class Meta:
         verbose_name = "Reminder"
         verbose_name_plural = " Reminders"
-
-
