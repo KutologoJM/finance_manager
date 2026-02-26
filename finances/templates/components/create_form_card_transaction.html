@@ -1,0 +1,41 @@
+
+
+{% if form_name == 'payment' %}
+    <div class="card card-border bg-base-100 w-96">
+        <div class="card-body">
+            <h2 class="card-title">Payments</h2>
+            <p>Create a new payment record.</p>
+            <div class="card-actions justify-end">
+                <button
+                        id="create-transaction"
+                        class="btn btn-primary"
+                        type="submit"
+                        hx-get="{% url 'finances:create_transaction' transaction_type='payment' %}"
+                        hx-target="#target-1"
+                >Create payment record
+                </button>
+            </div>
+        </div>
+    </div>
+{% elif form_name == 'transfer' %}
+    <div class="card card-border bg-base-100 w-96">
+        <div class="card-body">
+            <h2 class="card-title">Transfers</h2>
+            <p>Create a new transfer record.</p>
+            <div class="card-actions justify-end">
+                <button
+                        id="create-transfer"
+                        class="btn btn-primary"
+                        type="submit"
+                        hx-get="{% url 'finances:create_transaction' transaction_type='transfer' %}"
+                        hx-target="#target-1"
+                >Create transfer record
+                </button>
+            </div>
+        </div>
+    </div>
+{% else %}
+    <div class="bg-error text-2xl font-bold">
+        Unrecognized transaction type
+    </div>
+{% endif %}

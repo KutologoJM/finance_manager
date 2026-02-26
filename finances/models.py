@@ -26,9 +26,6 @@ class TransactionFrequency(models.TextChoices):
     BI_MONTHLY = "bi_monthly", "Bi-Monthly"
     BI_ANNUALLY = "bi_annually", "Bi-Annually"
 
-    NO_REPEAT = "no_repeat", "No Repeat"
-
-
 class CategoryType(models.TextChoices):
     EXPENSE = "expense", "Expense"
     INCOME = "income", "Income"
@@ -145,7 +142,7 @@ class RecurringTransaction(models.Model):
     name = models.CharField(max_length=100)
     description = models.TextField(blank=True)
     # frequency of occurrence
-    frequency = models.CharField(choices=TransactionFrequency, max_length=50, default=TransactionFrequency.NO_REPEAT)
+    frequency = models.CharField(choices=TransactionFrequency, max_length=50, default=TransactionFrequency.MONTHLY)
     """due_day = models.PositiveSmallIntegerField(
         choices=Days, default=Days.FIRST
     )"""

@@ -1,0 +1,50 @@
+{% extends "finances_base.html" %}
+{% load static %}
+{% block head_title %} Trial Run {% endblock %}
+{% block extra_head_element %} {% endblock %}
+{% block header %}{% endblock %}
+{% block main %}
+
+
+
+    <main class="container mx-auto m-4 p-4 grid grid-cols-2">
+
+
+        <div class="flex flex-col gap-4">
+            {% include 'components/create_form_card_universal.html' with form_slug='category-form' form_name='Category' %}
+            {% include 'components/create_form_card_universal.html' with form_slug='currency-form' form_name='Currency' %}
+            {% include 'components/create_form_card_universal.html' with form_slug='account-form' form_name='Account' %}
+            {% include 'components/create_form_card_universal.html' with form_slug='merchant-form' form_name='Merchant' %}
+            {% include 'components/create_form_card_universal.html' with form_slug='account-group-form' form_name='Account Group' %}
+            {% include 'components/create_form_card_universal.html' with form_slug='recurring-transaction-form' form_name='Recurring Transaction' %}
+            {% include 'components/create_form_card_transaction.html' with form_name='payment' %}
+            {% include 'components/create_form_card_transaction.html' with form_name='transfer' %}
+        </div>
+
+        <div id="target-1">
+            I will hold the summoned form
+        </div>
+    </main>
+
+
+
+
+{% endblock %}
+{% block footer %}{% endblock %}
+
+User is in their profile.
+They want to add a new category so they go to their categories page and click,
+add category
+
+This calls the universal create stream for finances and passes category form as the slug
+
+finances/create/category-form
+pass the form name as a slug to the create endpoint
+
+finances/route-create-request/
+routes the creation request with the supplied form data to the appropriate view
+in this case it passes it along to the category creation section
+if form.is_valid
+form.process things go here
+return universal creation success
+else return universal fail with the form and its fails

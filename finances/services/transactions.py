@@ -13,7 +13,7 @@ def update_balance(transaction: Transaction, receiver_account: Account = None):
     if not transaction.is_paid:
         return TransactionStatuses.UNPAID
     account = transaction.account
-
+    # todo need a check to ensure that the given state payment vs transfer matches the category type
     if transaction.category.type == TransactionType.EXPENSE:
         account.balance -= transaction.amount
     elif transaction.category.type == TransactionType.INCOME:
